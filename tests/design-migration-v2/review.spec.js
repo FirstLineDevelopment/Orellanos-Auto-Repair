@@ -264,6 +264,32 @@ test("navigation, motion protections, and desktop anchors remain intact", async 
   }
 });
 
+test("direct hash URLs settle below the sticky header after initial layout", async ({ browser, baseURL }) => {
+  test.setTimeout(120000);
+  const destinations = ["mobile", "services", "coverage", "request", "contact"];
+  for (const width of [375, 390, 1440]) {
+    for (const id of destinations) {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      await context.route("**/*.ttf", async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        await route.continue();
+      });
+      const page = await context.newPage();
+      await page.goto(new URL(`/?direct-hash=${id}#${id}`, baseURL).toString());
+      await page.waitForTimeout(1500);
+      await expect.poll(async () => {
+        const [header, target] = await Promise.all([
+          page.locator("[data-site-header]").boundingBox(),
+          page.locator(`#${id}`).boundingBox()
+        ]);
+        if (!header || !target) return -Infinity;
+        return target.y - header.height;
+      }, { message: `direct hash clearance for #${id} at ${width}px`, timeout: 5000 }).toBeGreaterThanOrEqual(-1);
+      await context.close();
+    }
+  }
+});
+
 test("ticker pause control is keyboard-operable, persisted for the page session, and honors reduced motion", async ({ page }) => {
   await page.goto("/");
   const track = page.locator("[data-ticker-track]");
