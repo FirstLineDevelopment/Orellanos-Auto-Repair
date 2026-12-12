@@ -267,12 +267,14 @@ test("navigation, motion protections, and desktop anchors remain intact", async 
 test("ticker pause control is keyboard-operable, persisted for the page session, and honors reduced motion", async ({ page }) => {
   await page.goto("/");
   const track = page.locator("[data-ticker-track]");
-  const toggle = page.getByRole("button", { name: "Pause moving service ticker" });
+  const toggle = page.locator("[data-ticker-toggle]");
+  await expect(toggle).toHaveAccessibleName("Pause moving service ticker");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await toggle.focus();
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(toggle).toHaveText("Resume ticker");
+  await expect(toggle).toHaveAccessibleName("Resume moving service ticker");
   await expect(track).toHaveAttribute("data-ticker-paused", "true");
   await page.reload();
   await expect(page.getByRole("button", { name: "Resume moving service ticker" })).toHaveAttribute("aria-pressed", "true");
