@@ -1,8 +1,14 @@
 export default {
   systemVersion: "2.1",
-  comingSoon: true,
+  comingSoon: false,
   architecture: "single-page",
   defaultFormMode: "demo",
+  requestForm: {
+    endpoint: "",
+    method: "POST",
+    fallbackPhone: "2037065687",
+    timeoutMs: 15000
+  },
   pages: [
     {
       path: "/",
@@ -10,12 +16,7 @@ export default {
       titlePattern: "Orellano's Auto Repair",
       anchors: ["mobile", "services", "coverage", "request", "contact"]
     },
-    {
-      path: "/coming-soon.html",
-      source: "coming-soon.html",
-      titlePattern: "Orellano's Auto Repair",
-      anchors: []
-    }
+
   ],
   assets: {
     manifestFile: "docs/ASSET_MANIFEST.md",

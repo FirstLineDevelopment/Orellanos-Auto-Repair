@@ -1,25 +1,13 @@
 import { expect, test } from "@playwright/test";
 import firstline from "../firstline.config.js";
 
-test.skip(!firstline.comingSoon, "Coming-soon mode is disabled.");
-
-for (const path of ["/", "/index.html", "/?source=google#services"]) {
-  test(`${path} redirects to the minimal coming-soon page`, async ({ page }) => {
+test("launch mode serves the full homepage at root, index, query, and hash routes", async ({ page }) => {
+  expect(firstline.comingSoon).toBe(false);
+  for (const path of ["/", "/index.html", "/?source=google#services"]) {
     await page.goto(path);
-    await expect(page).toHaveURL(/\/coming-soon\.html$/);
-    await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
-    const logo = page.getByRole("img", { name: "Orellano's Auto Repair" });
-    await expect(logo).toBeVisible();
-    await expect.poll(() => logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
-    await expect(page.locator("nav, form, header, footer")).toHaveCount(0);
-  });
-}
-
-test("redirect works without JavaScript", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  await page.goto(baseURL);
-  await expect(page).toHaveURL(/\/coming-soon\.html$/);
-  await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
-  await context.close();
+    await expect(page).not.toHaveURL(/\/coming-soon\.html/);
+    await expect(page.getByRole("heading", { name: /Auto repair that comes to you/i })).toBeVisible();
+    await expect(page.locator("[data-site-header]")).toBeVisible();
+    await expect(page.locator("[data-firstline-form]")).toBeVisible();
+  }
 });

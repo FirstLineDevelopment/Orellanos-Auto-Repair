@@ -29,9 +29,13 @@ FirstLine-System-Version: 2.1
 - Validate sticky/fixed header anchor landings.
 - Validate mobile nav close behavior and `aria-expanded`.
 - Forms must declare `demo` or `live` mode; demo forms must not imply real delivery.
-- Run build, lint, tests, metadata checks, UTF-8 checks, engineering screenshot QA, and visual critique when scripts exist.
+- Run comprehensive build, test, accessibility, screenshot, and visual-critique checks only in Owner-triggered Validation Mode. During Development Mode, use targeted technical checks only when logic, functionality, dependencies, integrations, or another specific risk justifies them.
 - Screenshot QA must be inspected, scored, and allowed to fail. Refine material visual weaknesses and recapture affected screenshots.
 - Check all relevant pages, not only the homepage.
 - Run UTF-8/content checks for Spanish or accented content.
 - Complete metadata, asset, hosting, analytics/privacy, and footer credit checks before deployment.
 - Complete commercial readiness review before owner review.
+
+## Rapid Development Mode
+
+For authorized active FirstLine design work, use Rapid Development Workflow 1.0.0: retain this exact worktree, one admitted writer, and the approved private preview. Owner VS Code/Codex edits are legitimate and must be preserved. For colors, typography, spacing, text/headings, images/crops, button presentation, minor layout, decorative elements, and animations, rely on successful scoped editing, Vite hot reload, and direct Owner visual review; do not automatically run `npm run build`, comprehensive suites, accessibility validation, or repeated browser checks. Use targeted technical checks for logic, functionality, dependencies, integrations, or another specific risk. Confirm routine changes in one or two short sentences unless Axel requests detail, without routine file lists, technical summaries, CSS calculations, build/verification reports, or unchanged-element recitations. Routine feedback does not create per-tweak Kanban/QA/commit/manifest/acceptance gates. Final QA begins only after Axel explicitly requests Validation with exact scope; QA receives an immutable candidate and isolated read-only-source snapshot. QA PASS or acceptance does not authorize Coming Soon change, integration, production, publication, merge, push, or canonical promotion.

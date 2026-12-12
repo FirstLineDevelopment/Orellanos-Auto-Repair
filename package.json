@@ -1,21 +1,23 @@
 {
-    "name":  "orellanos-auto-repair",
-    "version":  "2.1.0",
-    "private":  true,
-    "type":  "module",
-    "scripts":  {
-                    "dev":  "vite --host 127.0.0.1",
-                    "build":  "vite build",
-                    "preview":  "vite preview --host 127.0.0.1",
-                    "test":  "playwright test",
-                    "qa:metadata":  "node scripts/check-metadata.js",
-                    "qa:utf8":  "node scripts/check-utf8.js",
-                    "qa:build-pages":  "node scripts/check-build-pages.js",
-                    "qa:assets":  "node scripts/check-assets.js",
-                    "qa:visual":  "node scripts/capture-screenshots.js"
-                },
-    "devDependencies":  {
-                            "@playwright/test":  "^1.46.0",
-                            "vite":  "^5.4.0"
-                        }
+  "name": "orellanos-auto-repair",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "playwright test",
+    "qa:metadata": "node scripts/check-metadata.js",
+    "qa:utf8": "node scripts/check-utf8.js",
+    "qa:build-pages": "node scripts/check-build-pages.js",
+    "qa:assets": "node scripts/check-assets.js",
+    "qa:visual": "node scripts/capture-screenshots.js",
+    "review": "vite --config vite.review.config.js",
+    "test:review": "playwright test -c playwright.review.config.js tests/design-migration-v2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.46.0",
+    "vite": "^5.4.0"
+  }
 }

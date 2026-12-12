@@ -1,36 +1,3 @@
-:root {
-  --fl-color-bg: #f3f4f6;
-  --fl-color-surface: #ffffff;
-  --fl-color-text: #0f172a;
-  --fl-color-muted: #64748b;
-  --fl-color-primary: #2167ae;
-  --fl-color-accent: #94a3b8;
-  --fl-color-ink: #020617;
-  --fl-color-border: #e2e8f0;
-  --fl-color-focus: rgba(33, 103, 174, 0.24);
-  --fl-radius: 8px;
-  --fl-radius-soft: 12px;
-  --fl-shadow: 0 14px 34px rgba(4, 24, 44, 0.12);
-  --fl-shadow-strong: 0 32px 80px rgba(0, 0, 0, 0.3);
-  --fl-container: min(1200px, calc(100% - 2rem));
-  --fl-header-height: 72px;
-  --fl-section-y: 4rem;
-  --fl-section-y-large: 6rem;
-  --fl-card-pad: 1.2rem;
-  --fl-stack-gap: 1rem;
-  --fl-cluster-gap: 2rem;
-  --fl-form-gap: 0.75rem;
-}
-
-@media (max-width: 768px) {
-  :root {
-    --fl-container: min(100%, calc(100% - 1rem));
-    --fl-header-height: 56px;
-    --fl-section-y: 1.5rem;
-    --fl-section-y-large: 2.5rem;
-    --fl-card-pad: 0.85rem;
-    --fl-stack-gap: 0.75rem;
-    --fl-cluster-gap: 1rem;
-    --fl-form-gap: 0.5rem;
-  }
-}
+@font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'DM Sans';src:url('/assets/fonts/dm-sans-600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:'DM Mono';src:url('/assets/fonts/dm-mono-400.ttf') format('truetype');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'DM Mono';src:url('/assets/fonts/dm-mono-500.ttf') format('truetype');font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:Oswald;src:url('/assets/fonts/oswald-600.ttf') format('truetype');font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:Oswald;src:url('/assets/fonts/oswald-700.ttf') format('truetype');font-weight:700;font-style:normal;font-display:swap}
+:root{--ink:#11171e;--deep-ink:#0b1118;--soft-ink:#17212b;--paper:#f0f2f3;--paper-deep:#e5e9ed;--steel:#c9d3df;--blue:#1d68b2;--bright-blue:#64b7ff;--text:#171d23;--muted:#5a6672;--line:rgba(17,23,30,.18);--shell:min(1280px,calc(100% - clamp(44px,10.4vw,164px)));--header-height:76px;--ease:cubic-bezier(.2,.7,.2,1)}
+@media(max-width:800px){:root{--shell:min(100% - 44px,720px);--header-height:68px}}@media(max-width:520px){:root{--shell:calc(100% - 32px)}}

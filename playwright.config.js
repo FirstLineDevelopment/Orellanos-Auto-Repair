@@ -6,6 +6,7 @@ const baseURL = process.env.BASE_URL || `http://${host}:${port}`;
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: /(?:design-migration-v2|v2-customer-ready)/,
   use: {
     baseURL
   },
