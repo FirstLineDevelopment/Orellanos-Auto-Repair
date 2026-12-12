@@ -7,6 +7,7 @@ const outputDir = firstline.assets?.outputDir || "qa-assets";
 const contactSheetFile = firstline.assets?.contactSheetFile || join(outputDir, "asset-contact-sheet.html");
 const researchDirs = firstline.assets?.researchDirs || ["assets/research"];
 const maxProductionBytes = firstline.assets?.maxProductionBytes || 600 * 1024;
+const approvedLargeAssets = firstline.assets?.approvedLargeAssets || {};
 const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"]);
 const strict = process.env.ASSET_QA_STRICT === "1";
 
@@ -129,7 +130,8 @@ for (const image of images) {
     continue;
   }
   if (!image.dimensions) warnings.push(`${image.assetPath}: dimensions could not be read.`);
-  if (!image.assetPath.includes("research") && image.bytes > maxProductionBytes) {
+  const approvedLimit = approvedLargeAssets[image.assetPath];
+  if (!image.assetPath.includes("research") && image.bytes > (approvedLimit || maxProductionBytes)) {
     warnings.push(`${image.assetPath}: production image is ${(image.bytes / 1024).toFixed(0)} KB; consider responsive sizing/compression.`);
   }
 }

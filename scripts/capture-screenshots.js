@@ -26,6 +26,7 @@ for (const route of firstline.pages) {
   for (const viewport of viewports) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto(new URL(route.path, baseURL).toString(), { waitUntil: "networkidle" });
+    await page.evaluate(() => { document.documentElement.dataset.qaCapture = "true"; });
     const filename = `${label}-${viewport.name}.png`;
     await page.screenshot({ path: join(outputDir, filename), fullPage: true });
     captures.push({ page: route.path, viewport: viewport.name, width: viewport.width, height: viewport.height, filename });

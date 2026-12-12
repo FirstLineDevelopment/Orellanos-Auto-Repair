@@ -1,18 +1,16 @@
 # Orellano's Auto Repair
 
-Coming-soon mode is enabled with `comingSoon: true` in `firstline.config.js`.
-Vite serves and builds `/` and `/index.html` as redirects to `/coming-soon.html`.
-To launch the preserved homepage, set `comingSoon` to `false`, rebuild, and deploy.
-Restart the dev server after changing the switch.
+Coming-soon mode is disabled with `comingSoon: false` in `firstline.config.js`. The full customer-facing homepage is the launch candidate.
+
+The request form intentionally has no endpoint until the post-launch integration is authorized. It clearly states that online requests are unavailable and provides the call fallback; it must not imply delivery.
 
 ## Firebase Hosting
 
-- Account: `firstlinedevnt@gmail.com`
-- Project: `orellanos-auto-repair`
-- Hosting URL: https://orellanos-auto-repair.web.app
-- Deploy: `firebase deploy --only hosting --project orellanos-auto-repair --account firstlinedevnt@gmail.com`
+- Authoritative production target: Firebase Hosting and the custom domain `https://orellanosautorepair.com/`.
+- Firebase project: `orellanos-auto-repair`.
+- GitHub Pages is not a production target for this release, and pushing `main` alone is not production verification.
 
-Hosting builds the site before deployment and publishes `dist`.
+Firebase Hosting publishes `dist` after an explicitly authorized deployment. This repository does not deploy automatically from a main-branch push.
 
 FirstLine-System-Version: 2.1
 

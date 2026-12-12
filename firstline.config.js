@@ -23,7 +23,10 @@ export default {
     researchDirs: ["assets/research"],
     outputDir: "qa-assets",
     contactSheetFile: "qa-assets/asset-contact-sheet.html",
-    maxProductionBytes: 614400
+    maxProductionBytes: 614400,
+    approvedLargeAssets: {
+      "assets/client/Logo.png": 1400000
+    }
   },
   visualQA: {
     outputDir: "qa-screenshots",

@@ -56,7 +56,7 @@ test("customer-facing copy uses Watertown and excludes internal prototype langua
 test("launch mode presents the full Watertown site", async ({ page }) => {
   expect(firstline.comingSoon).toBe(false);
   await page.goto("/");
-  await expect(page.getByText("Watertown, Connecticut")).toBeVisible();
+  await expect(page.locator(".topline").getByText("Watertown, Connecticut", { exact: false })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Auto repair that comes to you/i })).toBeVisible();
 });
 
