@@ -6,3 +6,7 @@ qa-screenshots/
 qa-assets/
 .firebase/
 firebase-debug*.log
+functions/node_modules/
+functions/.secret.local
+firestore-debug.log
+ui-debug.log

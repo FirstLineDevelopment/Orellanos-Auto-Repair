@@ -1,0 +1,35 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "serviceRequests",
+      "fieldPath": "message",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceRequests",
+      "fieldPath": "email",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceRequests",
+      "fieldPath": "name",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceRequests",
+      "fieldPath": "phone",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceRequests",
+      "fieldPath": "expiresAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "serviceRequestRateLimits",
+      "fieldPath": "expiresAt",
+      "indexes": []
+    }
+  ]
+}
