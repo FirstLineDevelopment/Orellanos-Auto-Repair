@@ -7,17 +7,21 @@ import { PROJECT_ID, DESTINATION, buildHandler, mailContent } from "./lib/reques
 
 const gmailAppPassword = defineSecret("ORELLANO_GMAIL_APP_PASSWORD");
 
+export function assertExpectedProjectId(projectId, emulator = process.env.FUNCTIONS_EMULATOR === "true") {
+  if (projectId && projectId !== PROJECT_ID && !(emulator && projectId.startsWith("demo-"))) throw new Error("Unexpected Firebase project");
+}
+
 function getApp() {
   const app = getApps()[0] || initializeApp();
   const projectId = app.options.projectId || process.env.GCLOUD_PROJECT || process.env.GCP_PROJECT;
-  if (projectId && projectId !== PROJECT_ID) throw new Error("Unexpected Firebase project");
+  assertExpectedProjectId(projectId);
   return app;
 }
 
-function buildMailer() {
-  const password = gmailAppPassword.value();
+export function createMailer({ getPassword, createTransport = nodemailer.createTransport }) {
+  const password = getPassword();
   if (!password) throw new Error("Gmail secret is unavailable");
-  const transport = nodemailer.createTransport({
+  const transport = createTransport({
     host: "smtp.gmail.com", port: 465, secure: true, auth: { user: DESTINATION, pass: password },
     connectionTimeout: 4000, greetingTimeout: 4000, socketTimeout: 8000,
     disableFileAccess: true, disableUrlAccess: true, tls: { rejectUnauthorized: true }
@@ -37,10 +41,15 @@ function buildMailer() {
   };
 }
 
+function buildMailer() {
+  return createMailer({ getPassword: () => gmailAppPassword.value() });
+}
+
 function handler() {
   const app = getApp();
   return buildHandler({
-    db: getFirestore(app), fieldValue: FieldValue, timestampFromDate: Timestamp.fromDate, sendMail: buildMailer()
+    db: getFirestore(app), fieldValue: FieldValue, timestampFromDate: Timestamp.fromDate,
+    sendMail: async (receiptId, request) => buildMailer()(receiptId, request)
   });
 }
 

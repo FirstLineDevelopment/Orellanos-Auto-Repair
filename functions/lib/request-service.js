@@ -169,6 +169,7 @@ export function buildHandler({ db, fieldValue, timestampFromDate, sendMail, now 
     let result;
     try { result = classifySmtpResult(await sendMail(receiptId, data)); } catch (error) { result = classifySmtpError(error); }
     const finalUpdate = { notificationStatus: result.status, notificationCompletedAt: fieldValue.serverTimestamp(), updatedAt: fieldValue.serverTimestamp() };
+    if (result.status === "smtp_accepted") finalUpdate.smtpAcceptedAt = fieldValue.serverTimestamp();
     if (result.messageId) finalUpdate.messageId = result.messageId;
     if (result.errorCode) finalUpdate.notificationErrorCode = result.errorCode;
     try { await requestRef.update(finalUpdate); }

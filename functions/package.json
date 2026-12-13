@@ -4,16 +4,17 @@
   "type": "module",
   "engines": { "node": "22" },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test test/submitServiceRequest.test.js",
+    "test:rules": "node --test test/firestore-rules.test.js",
     "test:coverage": "node --test --experimental-test-coverage"
   },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.0",
+    "firebase": "12.11.0"
+  },
   "dependencies": {
-    "firebase-admin": "13.6.0",
+    "firebase-admin": "14.6.0",
     "firebase-functions": "7.4.0",
     "nodemailer": "10.6.6"
-  },
-  "overrides": {
-    "@firebase/database-types": "1.0.22",
-    "@firebase/util": "1.15.3"
   }
 }
