@@ -150,6 +150,11 @@ test("mobile navigation uses a three-line hamburger with an accessible open and 
   await page.keyboard.press("Enter");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(toggle).toHaveAttribute("aria-label", "Close menu");
+  const navLayout = await page.locator(".fl-nav").evaluate((nav) => {
+    const style = getComputedStyle(nav);
+    return { justifyContent: style.justifyContent, paddingTop: style.paddingTop };
+  });
+  expect(navLayout).toEqual({ justifyContent: "flex-start", paddingTop: "10px" });
   await page.keyboard.press("Escape");
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(toggle).toHaveAttribute("aria-label", "Open menu");
