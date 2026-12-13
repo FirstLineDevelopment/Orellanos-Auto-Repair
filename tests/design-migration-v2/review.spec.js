@@ -317,22 +317,3 @@ test("direct hash URLs settle below the sticky header after initial layout", asy
     }
   }
 });
-
-test("ticker pause control is keyboard-operable, persisted for the page session, and honors reduced motion", async ({ page }) => {
-  await page.goto("/");
-  const track = page.locator("[data-ticker-track]");
-  const toggle = page.locator("[data-ticker-toggle]");
-  await expect(toggle).toHaveAccessibleName("Pause moving service ticker");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveText("Resume ticker");
-  await expect(toggle).toHaveAccessibleName("Resume moving service ticker");
-  await expect(track).toHaveAttribute("data-ticker-paused", "true");
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Resume moving service ticker" })).toHaveAttribute("aria-pressed", "true");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(page.locator("[data-ticker-track]")).toHaveAttribute("data-ticker-paused", "true");
-});

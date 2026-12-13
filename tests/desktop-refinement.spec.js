@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("desktop refinement keeps section padding at 20px and hides the ticker pause control", async ({ page }) => {
+test("desktop refinement keeps section padding at 20px", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
-  await expect(page.locator("[data-ticker-toggle]")).toBeHidden();
+  await expect(page.locator("[data-ticker-toggle]")).toHaveCount(0);
   const sections = await page.locator("main > section").evaluateAll((nodes) => nodes.map((node) => {
     const style = getComputedStyle(node);
     return {
@@ -23,16 +23,4 @@ test("desktop refinement keeps section padding at 20px and hides the ticker paus
     expect(section.paddingBottom, `${section.selector} bottom padding`).toBe("20px");
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-});
-
-test("mobile ticker pause control remains visible and operable", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-
-  const toggle = page.locator("[data-ticker-toggle]");
-  const track = page.locator("[data-ticker-track]");
-  await expect(toggle).toBeVisible();
-  await toggle.click();
-  await expect(toggle).toHaveAccessibleName("Resume moving service ticker");
-  await expect(track).toHaveAttribute("data-ticker-paused", "true");
 });
