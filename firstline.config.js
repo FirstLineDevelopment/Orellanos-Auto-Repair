@@ -4,6 +4,7 @@ export default {
   architecture: "single-page",
   defaultFormMode: "demo",
   requestForm: {
+    visible: false,
     endpoint: "",
     method: "POST",
     fallbackPhone: "2037065687",
