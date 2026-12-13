@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("desktop refinement keeps section padding at 10px and hides the ticker pause control", async ({ page }) => {
+test("desktop refinement keeps section padding at 20px and hides the ticker pause control", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
@@ -16,11 +16,11 @@ test("desktop refinement keeps section padding at 10px and hides the ticker paus
 
   expect(sections).not.toHaveLength(0);
   expect(sections).toEqual(expect.arrayContaining([
-    expect.objectContaining({ paddingTop: "10px", paddingBottom: "10px" })
+    expect.objectContaining({ paddingTop: "20px", paddingBottom: "20px" })
   ]));
   for (const section of sections) {
-    expect(section.paddingTop, `${section.selector} top padding`).toBe("10px");
-    expect(section.paddingBottom, `${section.selector} bottom padding`).toBe("10px");
+    expect(section.paddingTop, `${section.selector} top padding`).toBe("20px");
+    expect(section.paddingBottom, `${section.selector} bottom padding`).toBe("20px");
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
