@@ -3,7 +3,7 @@ import { FieldValue, Timestamp, getFirestore } from "firebase-admin/firestore";
 import { defineSecret } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import nodemailer from "nodemailer";
-import { PROJECT_ID, DESTINATION, buildHandler, mailContent } from "./lib/request-service.js";
+import { PROJECT_ID, SMTP_ACCOUNT, SENDER_DISPLAY_NAME, DESTINATION, buildHandler, mailContent } from "./lib/request-service.js";
 
 const gmailAppPassword = defineSecret("ORELLANO_GMAIL_APP_PASSWORD");
 
@@ -22,7 +22,7 @@ export function createMailer({ getPassword, createTransport = nodemailer.createT
   const password = getPassword();
   if (!password) throw new Error("Gmail secret is unavailable");
   const transport = createTransport({
-    host: "smtp.gmail.com", port: 465, secure: true, auth: { user: DESTINATION, pass: password },
+    host: "smtp.gmail.com", port: 465, secure: true, auth: { user: SMTP_ACCOUNT, pass: password },
     connectionTimeout: 4000, greetingTimeout: 4000, socketTimeout: 8000,
     disableFileAccess: true, disableUrlAccess: true, tls: { rejectUnauthorized: true }
   });
@@ -32,7 +32,7 @@ export function createMailer({ getPassword, createTransport = nodemailer.createT
     try {
       return await Promise.race([
         transport.sendMail({
-          from: "Orellano's Auto Repair <orellanosautorepair@gmail.com>", to: DESTINATION,
+          from: `${SENDER_DISPLAY_NAME} <${SMTP_ACCOUNT}>`, to: DESTINATION,
           replyTo: request.email || undefined, subject: `Orellano website service request [${receiptId}]`, ...content
         }),
         new Promise((_, reject) => { timer = setTimeout(() => { transport.close(); const error = new Error("SMTP deadline exceeded"); error.code = "ETIMEDOUT"; reject(error); }, 10000); })

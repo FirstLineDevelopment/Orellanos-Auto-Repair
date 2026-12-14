@@ -6,6 +6,8 @@ export const SERVICE_OPTIONS = new Set([
 export const REQUEST_RETENTION_DAYS = 90;
 export const MAX_BODY_BYTES = 16 * 1024;
 export const PROJECT_ID = "orellanos-auto-repair";
+export const SMTP_ACCOUNT = "firstlinedevnt@gmail.com";
+export const SENDER_DISPLAY_NAME = "Orellano's Auto Repair — Website Requests";
 export const DESTINATION = "orellanosautorepair@gmail.com";
 export const PRODUCTION_ORIGINS = new Set([
   "https://orellanosautorepair.com",

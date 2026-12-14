@@ -2,10 +2,10 @@ export default {
   systemVersion: "2.1",
   comingSoon: false,
   architecture: "single-page",
-  defaultFormMode: "demo",
+  defaultFormMode: "request",
   requestForm: {
-    visible: false,
-    endpoint: "",
+    visible: true,
+    endpoint: "https://us-east1-orellanos-auto-repair.cloudfunctions.net/submitServiceRequest",
     method: "POST",
     fallbackPhone: "2037065687",
     timeoutMs: 15000

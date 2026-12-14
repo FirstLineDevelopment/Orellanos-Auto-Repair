@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  DESTINATION, MAX_BODY_BYTES, buildHandler, classifySmtpError, classifySmtpResult, escapeHtml,
+  DESTINATION, MAX_BODY_BYTES, SENDER_DISPLAY_NAME, SMTP_ACCOUNT, buildHandler, classifySmtpError, classifySmtpResult, escapeHtml,
   ipBucket, mailContent, normalizeIp, trustedClientIp, validateRequestBody
 } from "../lib/request-service.js";
 import { assertExpectedProjectId, createMailer, submitServiceRequest } from "../index.js";
@@ -156,8 +156,8 @@ test("actual mail helper uses fixed identity, validated Reply-To, complete escap
   const content = mailContent("receipt-test", { ...valid, name: "<José>", message: "<unsafe>" });
   assert.match(content.text, /Receipt: receipt-test/u); assert.match(content.text, /Name: <José>/u); assert.match(content.html, /&lt;José&gt;/u); assert.match(content.html, /&lt;unsafe&gt;/u);
   await send("receipt-test", valid);
-  assert.deepEqual({ host: options.host, port: options.port, secure: options.secure, user: options.auth.user, disableFileAccess: options.disableFileAccess, disableUrlAccess: options.disableUrlAccess, rejectUnauthorized: options.tls.rejectUnauthorized }, { host: "smtp.gmail.com", port: 465, secure: true, user: DESTINATION, disableFileAccess: true, disableUrlAccess: true, rejectUnauthorized: true });
-  assert.equal(sent.from, "Orellano's Auto Repair <orellanosautorepair@gmail.com>"); assert.equal(sent.to, DESTINATION); assert.equal(sent.replyTo, valid.email);
+  assert.deepEqual({ host: options.host, port: options.port, secure: options.secure, user: options.auth.user, disableFileAccess: options.disableFileAccess, disableUrlAccess: options.disableUrlAccess, rejectUnauthorized: options.tls.rejectUnauthorized }, { host: "smtp.gmail.com", port: 465, secure: true, user: SMTP_ACCOUNT, disableFileAccess: true, disableUrlAccess: true, rejectUnauthorized: true });
+  assert.equal(sent.from, `${SENDER_DISPLAY_NAME} <${SMTP_ACCOUNT}>`); assert.equal(sent.to, DESTINATION); assert.equal(sent.replyTo, valid.email);
   for (const value of ["Receipt: receipt-test", `Name: ${valid.name}`, `Email: ${valid.email}`, `Phone: ${valid.phone}`, `Service: ${valid.service}`, valid.message]) assert.match(sent.text, new RegExp(value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "u"));
   assert.match(sent.html, /Service/u);
 });
