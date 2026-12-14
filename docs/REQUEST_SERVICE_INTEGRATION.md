@@ -42,7 +42,7 @@ After owner prerequisites and independent QA, deploy only the backend/rules/inde
 
 `firebase deploy --only firestore:rules,firestore:indexes,functions:orellano-request-service --project orellanos-auto-repair`
 
-Verify the deployed project, codebase, service account, secret binding, CORS, endpoint responses, trusted-IP behavior, persistence, and one authorized identified email with owner Inbox/Spam/All Mail confirmation. Then deploy this prepared Hosting candidate and verify the public form against the deployed ingress.
+Verify the deployed project, codebase, service account, secret binding, CORS, endpoint responses, normalized customer-email rate-limit behavior without exposing customer data, persistence, and one authorized identified email with owner Inbox/Spam/All Mail confirmation. Then deploy this prepared Hosting candidate and verify the public form against the deployed ingress.
 
 For a frontend rollback, restore a verified Hosting release where the endpoint is blank; setting demo mode alone does not stop a previously configured endpoint. Do not automatically resend records marked `unknown`, `pending`, or `sending`.
 
