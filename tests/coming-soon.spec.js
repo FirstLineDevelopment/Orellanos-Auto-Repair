@@ -46,7 +46,23 @@ test("request service restores the prepared live form while withholding delivery
     };
     const event = new SubmitEvent("submit", { cancelable: true });
     node.dispatchEvent(event);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve, reject) => {
+      const status = node.querySelector(".fl-status");
+      const isFinalError = () => status?.dataset.state === "error"
+        && status.textContent === "We could not send your request. Please call us directly for service.";
+      if (isFinalError()) return resolve();
+      const observer = new MutationObserver(() => {
+        if (!isFinalError()) return;
+        clearTimeout(timeoutId);
+        observer.disconnect();
+        resolve();
+      });
+      const timeoutId = setTimeout(() => {
+        observer.disconnect();
+        reject(new Error("The request form did not reach its final fail-closed error state."));
+      }, 3000);
+      observer.observe(status, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-state"] });
+    });
     window.fetch = originalFetch;
     return { defaultPrevented: event.defaultPrevented, fetchCalls, status: node.querySelector(".fl-status")?.textContent };
   });
