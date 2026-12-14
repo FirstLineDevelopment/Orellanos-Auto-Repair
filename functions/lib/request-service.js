@@ -43,7 +43,7 @@ export function validateRequestBody(body) {
     if (!ALLOWED_KEYS.has(key) || typeof value !== "string") throw invalid();
   }
   const name = stringField(body.name, "name", 120);
-  const email = stringField(body.email, "email", 254);
+  const email = stringField(body.email, "email", 254).toLowerCase();
   const phone = stringField(body.phone, "phone", 60, { required: false });
   const service = stringField(body.service, "service", 64);
   const message = stringField(body.message, "message", 3000, { multiline: true });
@@ -57,29 +57,8 @@ export function escapeHtml(value) {
   return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 }
 
-export function normalizeIp(address) {
-  if (typeof address !== "string" || !address.trim()) return null;
-  let ip = address.trim().toLowerCase();
-  if (ip.startsWith("::ffff:")) ip = ip.slice(7);
-  if (/^\d{1,3}(?:\.\d{1,3}){3}$/u.test(ip)) {
-    const parts = ip.split(".").map(Number);
-    if (parts.some((part) => part > 255)) return null;
-    return parts.join(".");
-  }
-  if (!/^[0-9a-f:]+$/u.test(ip) || !ip.includes(":")) return null;
-  const [left] = ip.split("::");
-  const groups = left ? left.split(":").filter(Boolean) : [];
-  if (groups.some((group) => group.length > 4)) return null;
-  return `${groups.slice(0, 4).map((group) => group.padStart(4, "0")).join(":").padEnd(19, "0")}/64`;
-}
-
-/** Deliberately ignores forwarding headers. Activation is blocked until ingress-derived client IP is verified. */
-export function trustedClientIp(request) {
-  return normalizeIp(request?.socket?.remoteAddress);
-}
-
-export function ipBucket(ip) {
-  return createHash("sha256").update(`orellanos-auto-repair:ip-bucket:v1:${ip}`).digest("hex");
+export function emailBucket(email) {
+  return createHash("sha256").update(`orellanos-auto-repair:email-bucket:v1:${email}`).digest("hex");
 }
 
 export function utcWindows(now = new Date()) {
@@ -88,8 +67,8 @@ export function utcWindows(now = new Date()) {
   return { hourStart, hourEnd: new Date(hourStart.getTime() + 3600000), dayStart, dayEnd: new Date(dayStart.getTime() + 86400000) };
 }
 
-export function retryAfterSeconds(now, hourEnd, dayEnd, ipLimited) {
-  const end = ipLimited ? hourEnd : dayEnd;
+export function retryAfterSeconds(now, hourEnd, dayEnd, emailLimited) {
+  const end = emailLimited ? hourEnd : dayEnd;
   return Math.max(1, Math.ceil((end.getTime() - now.getTime()) / 1000));
 }
 
@@ -145,27 +124,25 @@ export function buildHandler({ db, fieldValue, timestampFromDate, sendMail, now 
     }
     let data;
     try { data = validateRequestBody(request.body); } catch (error) { return reply(response, 400, { ok: false, error: error.code === "malformed_json" ? "malformed_json" : "invalid_request" }, origin); }
-    const clientIp = trustedClientIp(request);
-    if (!clientIp) return reply(response, 503, { ok: false, error: "storage_unavailable" }, origin);
-    const current = now(); const windows = utcWindows(current); const hash = ipBucket(clientIp); const receiptId = newReceiptId();
+    const current = now(); const windows = utcWindows(current); const hash = emailBucket(data.email); const receiptId = newReceiptId();
     const requestRef = db.collection("serviceRequests").doc(receiptId);
-    const ipRef = db.collection("serviceRequestRateLimits").doc(`ip_${windows.hourStart.toISOString()}_${hash}`);
+    const emailRef = db.collection("serviceRequestRateLimits").doc(`email_${windows.hourStart.toISOString()}_${hash}`);
     const globalRef = db.collection("serviceRequestRateLimits").doc(`global_${windows.dayStart.toISOString().slice(0, 10)}`);
     let limited = null;
     try {
       await db.runTransaction(async (transaction) => {
-        const [ipSnapshot, globalSnapshot] = await Promise.all([transaction.get(ipRef), transaction.get(globalRef)]);
-        const ipCount = ipSnapshot.exists ? Number(ipSnapshot.data().count || 0) : 0;
+        const [emailSnapshot, globalSnapshot] = await Promise.all([transaction.get(emailRef), transaction.get(globalRef)]);
+        const emailCount = emailSnapshot.exists ? Number(emailSnapshot.data().count || 0) : 0;
         const globalCount = globalSnapshot.exists ? Number(globalSnapshot.data().count || 0) : 0;
-        if (ipCount >= 5) { limited = "ip"; return; }
+        if (emailCount >= 5) { limited = "email"; return; }
         if (globalCount >= 100) { limited = "global"; return; }
         const serverNow = fieldValue.serverTimestamp();
-        transaction.set(ipRef, { kind: "ip", count: ipCount + 1, windowStart: timestampFromDate(windows.hourStart), expiresAt: timestampFromDate(new Date(windows.hourEnd.getTime() + 48 * 3600000)), updatedAt: serverNow });
+        transaction.set(emailRef, { kind: "email", count: emailCount + 1, windowStart: timestampFromDate(windows.hourStart), expiresAt: timestampFromDate(new Date(windows.hourEnd.getTime() + 48 * 3600000)), updatedAt: serverNow });
         transaction.set(globalRef, { kind: "global", count: globalCount + 1, windowStart: timestampFromDate(windows.dayStart), expiresAt: timestampFromDate(new Date(windows.dayEnd.getTime() + 48 * 3600000)), updatedAt: serverNow });
         transaction.create(requestRef, { schemaVersion: 1, source: "orellano-request-service", ...data, status: "new", notificationStatus: "pending", notificationAttemptCount: 0, createdAt: serverNow, updatedAt: serverNow, expiresAt: timestampFromDate(new Date(current.getTime() + REQUEST_RETENTION_DAYS * 86400000)) });
       });
     } catch { return reply(response, 503, { ok: false, error: "storage_unavailable" }, origin); }
-    if (limited) { const retry = retryAfterSeconds(current, windows.hourEnd, windows.dayEnd, limited === "ip"); response.setHeader?.("Retry-After", String(retry)); return reply(response, 429, { ok: false, error: "rate_limited" }, origin); }
+    if (limited) { const retry = retryAfterSeconds(current, windows.hourEnd, windows.dayEnd, limited === "email"); response.setHeader?.("Retry-After", String(retry)); return reply(response, 429, { ok: false, error: "rate_limited" }, origin); }
     try { await requestRef.update({ notificationStatus: "sending", notificationAttemptCount: 1, notificationAttemptedAt: fieldValue.serverTimestamp(), updatedAt: fieldValue.serverTimestamp() }); }
     catch { return reply(response, 503, { ok: false, error: "storage_unavailable", receiptId, notificationStatus: "pending" }, origin); }
     let result;

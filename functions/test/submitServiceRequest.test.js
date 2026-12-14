@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DESTINATION, MAX_BODY_BYTES, SENDER_DISPLAY_NAME, SMTP_ACCOUNT, buildHandler, classifySmtpError, classifySmtpResult, escapeHtml,
-  ipBucket, mailContent, normalizeIp, trustedClientIp, validateRequestBody
+  emailBucket, mailContent, validateRequestBody
 } from "../lib/request-service.js";
 import { assertExpectedProjectId, createMailer, submitServiceRequest } from "../index.js";
 
 const valid = { name: "José Driver", email: "customer@example.com", phone: "+1 (203) 555-0100 ext 9", service: "Brakes", message: "Brake pedal\r\nfeels soft.\tPlease help." };
 const NOW = new Date("2026-12-12T12:34:56Z");
 
-function fakeDb({ ipCount = 0, globalCount = 0, transactionFailure = false, transactionRetries = 1, sendingFailure = false, finalFailure = false } = {}) {
+function fakeDb({ emailCount = 0, globalCount = 0, transactionFailure = false, transactionRetries = 1, sendingFailure = false, finalFailure = false } = {}) {
   const docs = new Map(); const updates = []; let mailWrites = 0;
   const doc = (path) => ({
     path,
@@ -28,8 +28,8 @@ function fakeDb({ ipCount = 0, globalCount = 0, transactionFailure = false, tran
       for (let attempt = 0; attempt < transactionRetries; attempt += 1) {
         await callback({
           get: async (reference) => ({
-            exists: reference.path.startsWith("serviceRequestRateLimits/ip_") ? ipCount > 0 : globalCount > 0,
-            data: () => ({ count: reference.path.startsWith("serviceRequestRateLimits/ip_") ? ipCount : globalCount })
+            exists: reference.path.startsWith("serviceRequestRateLimits/email_") ? emailCount > 0 : globalCount > 0,
+            data: () => ({ count: reference.path.startsWith("serviceRequestRateLimits/email_") ? emailCount : globalCount })
           }),
           set: (reference, value) => docs.set(reference.path, value),
           create: (reference, value) => docs.set(reference.path, value)
@@ -43,7 +43,7 @@ function response() {
   return { headers: {}, statusCode: null, body: null, setHeader(key, value) { this.headers[key] = value; }, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; }, end() { this.ended = true; return this; } };
 }
 function request(overrides = {}) {
-  return { method: "POST", headers: { origin: "https://orellanosautorepair.com", "content-type": "application/json", "content-length": "200" }, body: { ...valid }, socket: { remoteAddress: "::ffff:203.0.113.7" }, ...overrides };
+  return { method: "POST", headers: { origin: "https://orellanosautorepair.com", "content-type": "application/json", "content-length": "200" }, body: { ...valid }, ...overrides };
 }
 function handler(db, sendMail = async () => ({ accepted: [DESTINATION], messageId: "message-1" }), log = { error() {} }) {
   return buildHandler({ db, fieldValue: { serverTimestamp: () => "SERVER_TIME" }, timestampFromDate: (date) => `TS:${date.toISOString()}`, sendMail, now: () => NOW, newReceiptId: () => "receipt-test", log });
@@ -61,13 +61,12 @@ test("validates exact schema, boundaries, Unicode, line normalization, and servi
   for (const body of [{ ...valid, unexpected: "x" }, { ...valid, phone: 7 }, { ...valid, message: "\0" }, { ...valid, name: "name\nline" }, { ...valid, email: "Jane <x@example.com>" }, { ...valid, email: "x@example.com,y@example.com" }, { ...valid, phone: "extension only" }, { ...valid, service: "General Maintenance" }, { ...valid, message: "x".repeat(3001) }]) assert.throws(() => validateRequestBody(body));
 });
 
-test("escapes mail HTML and canonicalizes IP without trusting client forwarding headers", () => {
+test("escapes mail HTML, normalizes customer email, and derives domain-separated email buckets", () => {
   assert.equal(escapeHtml("<&\"'>"), "&lt;&amp;&quot;&#39;&gt;");
-  assert.equal(normalizeIp("::ffff:203.0.113.7"), "203.0.113.7");
-  assert.equal(normalizeIp("2001:db8:0:1:abcd::42"), "2001:0db8:0000:0001/64");
-  assert.equal(normalizeIp("999.1.1.1"), null);
-  assert.equal(trustedClientIp({ socket: { remoteAddress: "203.0.113.7" }, headers: { "x-forwarded-for": "198.51.100.1" } }), "203.0.113.7");
-  assert.notEqual(ipBucket("203.0.113.7"), ipBucket("203.0.113.8"));
+  assert.equal(validateRequestBody({ ...valid, email: "Customer@Example.COM" }).email, "customer@example.com");
+  assert.match(emailBucket("customer@example.com"), /^[a-f0-9]{64}$/u);
+  assert.equal(emailBucket("customer@example.com"), emailBucket("customer@example.com"));
+  assert.notEqual(emailBucket("customer@example.com"), emailBucket("other@example.com"));
 });
 
 test("classifies accepted, rejected, definite, and ambiguous SMTP outcomes", () => {
@@ -108,17 +107,19 @@ test("transaction retries write only one record shape and invoke SMTP only once 
   const db = fakeDb({ transactionRetries: 2 }); let calls = 0; const res = response();
   await handler(db, async () => { calls += 1; return { accepted: [DESTINATION], messageId: "smtp-id" }; })(request(), res);
   const stored = db.docs.get("serviceRequests/receipt-test"); const records = [...db.docs.entries()];
-  const [ipPath, ip] = records.find(([path]) => path.startsWith("serviceRequestRateLimits/ip_")); const global = db.docs.get("serviceRequestRateLimits/global_2026-12-12");
+  const [emailPath, email] = records.find(([path]) => path.startsWith("serviceRequestRateLimits/email_")); const global = db.docs.get("serviceRequestRateLimits/global_2026-12-12");
   assert.equal(res.statusCode, 200); assert.deepEqual(res.body, { ok: true, receiptId: "receipt-test", notificationStatus: "smtp_accepted" }); assert.equal(calls, 1);
-  assert.match(ipPath, /ip_2026-12-12T12:00:00\.000Z_[a-f0-9]{64}$/u);
-  assert.deepEqual(ip, { kind: "ip", count: 1, windowStart: "TS:2026-12-12T12:00:00.000Z", expiresAt: "TS:2026-12-14T13:00:00.000Z", updatedAt: "SERVER_TIME" });
+  assert.match(emailPath, /email_2026-12-12T12:00:00\.000Z_[a-f0-9]{64}$/u);
+  assert.equal(emailPath.includes(valid.email), false);
+  assert.deepEqual(email, { kind: "email", count: 1, windowStart: "TS:2026-12-12T12:00:00.000Z", expiresAt: "TS:2026-12-14T13:00:00.000Z", updatedAt: "SERVER_TIME" });
+  assert.equal(JSON.stringify(email).includes(valid.email), false);
   assert.deepEqual(global, { kind: "global", count: 1, windowStart: "TS:2026-12-12T00:00:00.000Z", expiresAt: "TS:2026-12-15T00:00:00.000Z", updatedAt: "SERVER_TIME" });
   assert.equal(records.filter(([path]) => path.startsWith("serviceRequests/")).length, 1); assert.equal(stored.expiresAt, "TS:2027-03-12T12:34:56.000Z"); assert.equal(stored.notificationAttemptCount, 1);
   assert.equal(stored.smtpAcceptedAt, "SERVER_TIME"); assert.equal(stored.notificationCompletedAt, "SERVER_TIME");
 });
 
-test("IP and global limits return exact 429 Retry-After without request creation or SMTP", async () => {
-  for (const [options, expectedRetry] of [[{ ipCount: 5 }, "1504"], [{ globalCount: 100 }, "41104"]]) {
+test("email and global limits return exact 429 Retry-After without request creation or SMTP", async () => {
+  for (const [options, expectedRetry] of [[{ emailCount: 5 }, "1504"], [{ globalCount: 100 }, "41104"]]) {
     const db = fakeDb(options); let calls = 0; const res = response();
     await handler(db, async () => { calls += 1; return { accepted: [DESTINATION] }; })(request(), res);
     assert.equal(res.statusCode, 429); assert.deepEqual(res.body, { ok: false, error: "rate_limited" }); assert.equal(res.headers["Retry-After"], expectedRetry); assert.equal(res.headers["Access-Control-Allow-Origin"], "https://orellanosautorepair.com"); assert.equal(db.docs.size, 0); assert.equal(calls, 0);

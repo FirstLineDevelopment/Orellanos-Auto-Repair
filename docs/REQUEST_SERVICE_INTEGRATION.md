@@ -17,9 +17,9 @@ The receiver stores a validated request and rate-limit counter transactionally, 
 
 The static production origin allowlist is the custom domain plus the project's two standard Firebase Hosting domains. `www` is deliberately not included because no attached serving domain was verified. Local origins are not permitted by production code.
 
-## Important activation blocker: trusted client IP
+## Rate limiting
 
-The code intentionally ignores `X-Forwarded-For` and hashes only `request.socket.remoteAddress`; clients cannot choose their bucket with a forwarded header. This is not yet proof that the socket address represents the original client after Google-managed ingress. Verify the platform trust boundary during an authorized deployment/readiness review before live activation. Until then, keep the frontend endpoint blank and demo mode enabled.
+The receiver transactionally enforces 5 requests per normalized customer email per UTC hour and 100 requests globally per UTC day. The customer-email bucket is a deterministic, domain-separated SHA-256 hash; raw customer emails are not stored in rate-limit document IDs or rate-limit documents. Rate-limit records expire 48 hours after their window ends. The receiver does not depend on socket addresses or forwarding headers.
 
 ## Owner prerequisites
 

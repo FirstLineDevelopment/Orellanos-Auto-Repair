@@ -4,6 +4,16 @@ Record reusable corrections discovered during this client project. These are can
 
 Suggested classifications: Missing Standard, Automation Opportunity, Design Preference, Engineering Standard, QA Requirement, Research Standard, Production Workflow Requirement, Client-Specific Exception.
 
+### FL-CAND-002
+
+- Issue: A request-service rate limit was keyed to a socket address even though managed ingress could not establish that address as the original client.
+- Correction: When no trusted ingress identity is available, rate-limit on an already-validated, normalized customer identifier using a domain-separated cryptographic hash; never store the raw identifier in rate-limit document IDs or records.
+- Reason: Avoids ineffective shared-proxy buckets and unverified client-IP assumptions while retaining deterministic transactional throttling.
+- Possible global applicability: Public form receivers behind managed ingress.
+- Evidence: Orellano Request Service production readiness review on December 14, 2026.
+- Confidence: high
+- Suggested enforcement: focused tests and deployment-readiness review
+
 ## Candidate Template
 
 ### FL-CAND-001
