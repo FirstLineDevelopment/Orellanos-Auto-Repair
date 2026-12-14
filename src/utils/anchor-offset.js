@@ -1,4 +1,4 @@
-export function bindAnchorOffset({ headerSelector = "[data-site-header]", linkSelector = 'a[href^="#"]', extraOffset = 20 } = {}) {
+export function bindAnchorOffset({ headerSelector = "[data-site-header]", linkSelector = 'a[href^="#"]', extraOffset = 0 } = {}) {
   const links = [...document.querySelectorAll(linkSelector)];
   const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const headerHeight = () => Math.ceil(document.querySelector(headerSelector)?.getBoundingClientRect().height || 0);

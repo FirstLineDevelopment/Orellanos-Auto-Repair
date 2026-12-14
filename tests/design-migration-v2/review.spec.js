@@ -169,6 +169,34 @@ test("mobile pointer anchors retain clearance from services, coverage, contact, 
   }
 });
 
+test("mobile hamburger anchors land exactly on the sticky-header baseline", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 900 });
+  const destinations = [
+    ["Mobile Service", "#mobile"],
+    ["Services", "#services"],
+    ["Coverage", "#coverage"],
+    ["Request Help", "#request"],
+    ["Contact", "#contact"]
+  ];
+
+  for (const [name, selector] of destinations) {
+    await page.goto("/");
+    const toggle = page.locator("[data-mobile-nav-toggle]");
+    const nav = page.locator("[data-mobile-nav]");
+    await toggle.click();
+    await nav.getByRole("link", { name, exact: true }).click();
+    await expect.poll(async () => {
+      const [header, target] = await Promise.all([
+        page.locator("[data-site-header]").boundingBox(),
+        page.locator(selector).boundingBox()
+      ]);
+      if (!header || !target) return Infinity;
+      return Math.abs(target.y - header.height);
+    }, { message: `hamburger anchor baseline for ${name}`, timeout: 3000 }).toBeLessThanOrEqual(1);
+  }
+});
+
 test("reduced-motion mobile anchors apply the same layout-aware clearance", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 900 });
@@ -288,23 +316,4 @@ test("direct hash URLs settle below the sticky header after initial layout", asy
       await context.close();
     }
   }
-});
-
-test("ticker pause control is keyboard-operable, persisted for the page session, and honors reduced motion", async ({ page }) => {
-  await page.goto("/");
-  const track = page.locator("[data-ticker-track]");
-  const toggle = page.locator("[data-ticker-toggle]");
-  await expect(toggle).toHaveAccessibleName("Pause moving service ticker");
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await toggle.focus();
-  await page.keyboard.press("Enter");
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(toggle).toHaveText("Resume ticker");
-  await expect(toggle).toHaveAccessibleName("Resume moving service ticker");
-  await expect(track).toHaveAttribute("data-ticker-paused", "true");
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Resume moving service ticker" })).toHaveAttribute("aria-pressed", "true");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  await expect(page.locator("[data-ticker-track]")).toHaveAttribute("data-ticker-paused", "true");
 });

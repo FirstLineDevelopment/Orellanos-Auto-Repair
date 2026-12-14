@@ -33,15 +33,18 @@ export function bindFormModes({
     const fields = form.querySelector("[data-form-fields]");
     const submit = form.querySelector('button[type="submit"]');
     const status = form.querySelector(statusSelector);
+    const submissionsDisabled = form.dataset.submissionsDisabled === "true";
     const method = (form.dataset.formMethod || requestForm.method || "POST").toUpperCase();
     const fallbackPhone = requestForm.fallbackPhone || "2037065687";
     const defaultButtonLabel = submit?.textContent?.trim() || "Request service";
 
     form.dataset.formMode = mode;
-    if (fields instanceof HTMLFieldSetElement) fields.disabled = false;
+    if (fields instanceof HTMLFieldSetElement) fields.disabled = submissionsDisabled;
+    if (submissionsDisabled && submit instanceof HTMLButtonElement) submit.disabled = true;
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (submissionsDisabled) return;
       if (!form.checkValidity()) { form.reportValidity(); return; }
       if (form.dataset.submitting === "true") return;
 

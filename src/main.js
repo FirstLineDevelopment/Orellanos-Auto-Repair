@@ -10,6 +10,12 @@ document.querySelectorAll("[data-year]").forEach((target) => {
 });
 bindAnchorOffset({ headerSelector: "[data-site-header]", linkSelector: 'a[href^="#"]' });
 bindMobileNav({ headerSelector: "[data-site-header]", navSelector: "[data-mobile-nav]", toggleSelector: "[data-mobile-nav-toggle]", desktopQuery: "(min-width: 801px)" });
+const requestFormVisible = firstline.requestForm?.visible === true;
+const requestSection = document.querySelector("#request");
+requestSection?.setAttribute("data-request-form-visible", String(requestFormVisible));
+requestSection?.querySelector("[data-request-form-intro]")?.toggleAttribute("hidden", !requestFormVisible);
+requestSection?.querySelector("[data-firstline-form]")?.toggleAttribute("hidden", !requestFormVisible);
+requestSection?.querySelector("[data-request-form-notice]")?.toggleAttribute("hidden", requestFormVisible);
 bindFormModes({
   defaultMode: firstline.defaultFormMode || "request",
   requestForm: firstline.requestForm || {}
